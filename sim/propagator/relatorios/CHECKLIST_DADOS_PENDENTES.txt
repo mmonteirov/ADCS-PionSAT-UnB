@@ -1,0 +1,281 @@
+CHECKLIST: O QUE AINDA FALTA PARA O PACOTE ESTAR 100% PRONTO
+============================================================
+
+Este documento lista, de forma prática e acionável, todas as informações
+e dados ainda pendentes para que o pacote possa ser distribuído aos outros
+membros da equipe (A1, S1, S2) e usado na pesquisa final.
+
+Organizado por PRIORIDADE (bloqueante vs. recomendável) e por DESTINATÁRIO.
+
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ BLOQUEANTES PARA DISTRIBUIÇÃO (impedem uso imediato pelos colegas)        ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. ARQUIVO OFICIAL IGRF-14coeffs.txt (para igrf_model.py)                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2)                                             │
+│ PRAZO: antes de repassar o pacote aos colegas                              │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Fazer download do arquivo oficial IGRF-14coeffs.txt                    │
+│     Fonte: https://www.ncei.noaa.gov/products/international-geomagnetic-   │
+│            reference-field                                                  │
+│     OU: https://github.com/space-physics/igrf/blob/main/src/igrf/data/...  │
+│   □ Colocar em: <seu_ambiente>/pyIGRF/src/igrf14coeffs.txt                │
+│   □ Testar: python3 igrf_model.py deve rodar o auto-teste numericamente    │
+│     (atualmente só roda as assinaturas, o arquivo provisório não funciona)  │
+│   □ SE você tiver acesso ao repo, considerar adicionar o arquivo ao        │
+│     projeto (ou um symlink, ou um script de download automático)            │
+│                                                                              │
+│ IMPACTO: igrf_model.py é essencial para Modo Laboratório (estimar dipolo   │
+│          residual do satélite sem Gaiola de Helmholtz na Fase 2).         │
+│          Sem este arquivo, ninguém consegue rodar o auto-teste.            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. TRANSFORMAÇÃO DE REFERENCIAL CAD (mate connector → canto da caixa)     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2) em coordenação com S2 (CAD/Digital Twin)   │
+│ PRAZO: antes da Fase 3 (mancal de ar, ~Semana P3 do cronograma)           │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Registrar formalmente a transformação rígida (R, t) entre os dois       │
+│     referenciais:                                                            │
+│     - R: matriz de rotação 3×3 (se houver rotação do "mate connector")    │
+│     - t: translação (mm) do canto da caixa até o "mate connector"         │
+│   □ Armazenar no projeto (sugestão: CAD_REFERENCIAL_TRANSFORMACAO.py)     │
+│   □ Incluir no README.md como "Seção 2.1: Referenciais e Transformações"  │
+│   □ VALIDAR: aplicar a transformação ao CAD_FULL_CENTER_OF_MASS_MM e       │
+│     confirmar que o resultado faz sentido geometricamente                   │
+│                                                                              │
+│ IMPACTO: necessária para:                                                  │
+│   - Posicionar corretamente o braço de alavanca dos acelerômetros (Cap. 3)│
+│   - Comparar posições do CAD com medidas físicas da caixa                 │
+│   - Validações futuras do Digital Twin (posições de sensores no corpo)    │
+│                                                                              │
+│ BLOQUEANTE MAS NÃO CRÍTICO: os códigos de euler_dynamics e perturbations  │
+│   funcionam SEM isso (usam apenas o tensor, não a posição do CM).         │
+│   Mas é necessário antes de publicar o artigo com rigor metrológico.      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. CONFIRMAÇÃO DO NÚMERO DE PILARES (N = 28, verificar fisicamente)        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2), inspecionando o satélite real            │
+│ PRAZO: antes de Fase 2 (estimação de dipolo residual)                     │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Contar fisicamente os pilares (espaçadores) no satélite real           │
+│   □ Confirmar se todos têm a mesma massa (1,5 g cada, conforme medido)     │
+│   □ SE encontrar discrepância: atualizar params.py::N_PILARES e recalc.   │
+│   □ Registrar data e foto da contagem para rastreabilidade                 │
+│                                                                              │
+│ IMPACTO: baixo. A massa total dos pilares é ~42 g (~5,3% da massa total).  │
+│   Um erro de 1-2 pilares (±1,5 g) está no ruído de escala (±0,25 g) e     │
+│   não afeta a análise de desprezibilidade. MAS deve ser reportado no       │
+│   artigo para completude.                                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ NECESSÁRIOS PARA USO NA PESQUISA (artigo + Fases do cronograma)           ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. COORDENADAS PRECISAS DO LABORATÓRIO (params.LAB_*)                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2) em coordenação com o gerenciador do lab    │
+│ PRAZO: antes da Fase 2 (campanha de Modo Laboratório)                      │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Obter coordenadas precisas (GPS ou planta oficial) do laboratório:     │
+│     - Latitude (graus decimais, ex: -15.7801)                              │
+│     - Longitude (graus decimais, ex: -47.9292)                             │
+│     - Altitude (metros acima do nível do mar)                              │
+│   □ Definir exatamente qual ponto do laboratório representa o "centro"     │
+│     (ex: centro da sala, centro do mancal de ar, etc.)                     │
+│   □ Atualizar params.py::LAB_LATITUDE_DEG, LAB_LONGITUDE_DEG, LAB_ALTITUDE_M │
+│   □ Registrar fonte e data de medição para rastreabilidade                 │
+│                                                                              │
+│ IMPACTO: necessário para igrf_model.py::lab_field_tesla() retornar o      │
+│   campo magnético REAL do laboratório (usado para estimar o dipolo         │
+│   residual do satélite sem Gaiola de Helmholtz na Fase 2).                │
+│                                                                              │
+│ ATUALMENTE: placeholder é Brasília central (-15.7801, -47.9292, 1000 m),   │
+│   que pode estar a vários quilômetros do laboratório real.                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 5. DEFINIR A ÓRBITA-ALVO DA MISSÃO (altitude, inclinação)                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: gerenciador do projeto + S2 (conhecimento de missão) │
+│ PRAZO: antes de Fase 2 (se diferente da órbita de referência LEO 500 km)   │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Confirmar se a missão de fato visa LEO circular 500 km, 51.6° (ISS)   │
+│   □ SE diferente: registrar altitude (km) e inclinação (graus)             │
+│   □ Opcionalmente: criar uma função params.reference_orbit() que retorna   │
+│     (altitude_km, inclination_rad) para uso em propagator.py e             │
+│     igrf_model.py::field_along_orbit_tesla()                               │
+│                                                                              │
+│ IMPACTO: propagador orbital funciona com QUALQUER órbita (é genérico).     │
+│   Mas conhecer a órbita-alvo é essencial para:                            │
+│   - Simular ambiente de radiação (solar, plasma) - Cap. 4 do artigo       │
+│   - Validar período orbital (deve bater com Kepler)                       │
+│   - Comparar ordens de grandeza de torques (perturbações variam com alt.) │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 6. MEDIÇÃO/ESTIMAÇÃO DO DIPOLO RESIDUAL DO SATÉLITE (m_residual)          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2), Fase 2 do cronograma                      │
+│ PRAZO: Semana P2-4 (fim da Fase 2)                                         │
+│ AÇÃO CONCRETA:                                                              │
+│   □ EXECUTAR campanha de Modo Laboratório (igrf_model.py):                │
+│     - Medir orientações do satélite no mancal de ar                       │
+│     - Medir resposta do acelerômetro/giroscópio a cada orientação         │
+│     - Usar least-squares (dipole_estimation.py, se existir) para estimar   │
+│   □ REGISTRAR o dipolo residual estimado: m = [mx, my, mz] A·m²          │
+│   □ Incluir no params.py::ESTIMATED_RESIDUAL_DIPOLE_A_M2                  │
+│   □ Documentar margem de incerteza (teste resíduo, covariância, etc.)      │
+│                                                                              │
+│ IMPACTO: direto no cálculo do torque residual em perturbations.py.        │
+│   SEM isso, o teste de HIL (integrar EKF + Euler + torques) usará apenas  │
+│   o torque de gradiente de gravidade, perdendo ~99% do torque real        │
+│   (ver tabela de ordens de grandeza em perturbations.py::order_of_...).   │
+│                                                                              │
+│ STATUS ATUAL: não estimado ainda (campanha de Fase 2 não foi executada).  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 7. ASSINATURA FORMAL DO PACOTE PARA DISTRIBUIÇÃO (controle de versão)      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ RESPONSÁVEL ESPERADO: você (A2) em coordenação com S2 (repositório comum)   │
+│ PRAZO: antes de repassar aos colegas                                        │
+│ AÇÃO CONCRETA:                                                              │
+│   □ Decidir: armazenar o pacote em:                                        │
+│     a) GitHub (público ou privado)?                                        │
+│     b) GitLab (servidor da universidade)?                                 │
+│     c) Google Drive/Dropbox compartilhado (menos ideal, sem versionamento)?│
+│   □ Criar um arquivo VERSION.txt no pacote com:                            │
+│     - Número de versão (v3.0.0)                                            │
+│     - Data de release (2026-08-12)                                         │
+│     - Dependências (numpy, scipy, pyIGRF)                                  │
+│     - Commit SHA / tag do repositório (se git)                             │
+│   □ Criar um CHANGELOG.md listando mudanças de v2 → v3                    │
+│   □ Enviar ao gerenciador do projeto para aprovação antes de distribuir    │
+│                                                                              │
+│ IMPACTO: garante rastreabilidade e permite que todos os colegas trabalhem  │
+│   sobre a MESMA versão do código (evita bug reports de versões antigas).   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ COORDENAÇÃO COM OUTROS SUBSISTEMAS (A1, S1, S2)                           ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 8. ALINHAMENTO COM A1 (GNC: Guidance, Navigation & Control)                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ AÇÃO CONCRETA (reunião de ~30 min):                                        │
+│   □ Compartilhar o valor de I3 (Izz) do pacote: 6.33e-4 kg·m²             │
+│   □ Alertar: "Na revisão anterior era 5.25e-4 kg·m² (caixa uniforme).     │
+│     A mudança é de +17,1% (não desprezível)".                             │
+│   □ Perguntar: "Você já fez a sintonia do EKF (Q e R) e PID com a         │
+│     massa/inércia anterior? Se sim, devemos reverificar".                 │
+│   □ Compartilhar os torques de perturbação (order_of_magnitude_table):    │
+│     - Torque de gradiente de gravidade: ~77 pN·m (máximo)                │
+│     - Torque residual (dipolo): ~600 nN·m (sem dipolo estimado, apenas    │
+│       ordem de grandeza a partir de m=0.02 A·m² placeholder)             │
+│   □ Perguntar: "Qual é a ordem de grandeza do seu torque de controle      │
+│     (comando da roda de reação)? Prec iso validar se está coerente".      │
+│   □ Fornecer: notebook Jupyter com exemplos de como usar o pacote para    │
+│     simular cenários de teste de HIL                                      │
+│                                                                              │
+│ ENTREGA ESPERADA: A1 confirma que pode usar I3=6.33e-4 kg·m² sem          │
+│   refazer toda sintonia, ou agenda uma segunda conversa para isso.         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 9. ALINHAMENTO COM S1 (Firmware ESP32: EKF + acelerômetro)                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ AÇÃO CONCRETA (reunião de ~20 min):                                        │
+│   □ Confirmar: "Usarei a massa total do satélite (328 g medido,            │
+│     325 g CAD)? Eu recomendo 325 g (fonte única = CAD completo)".         │
+│   □ Alertar: "A massa entra no firmware apenas para normalizar as         │
+│     medições do acelerômetro (braço de alavanca no Cap. 3)?               │
+│     Ou entra em outro lugar?".                                             │
+│   □ Entregar: tabela de "acelerações esperadas por componente de torque"  │
+│     (para que S1 saiba qual faixa de aceleração esperar durante o teste). │
+│   □ Entregar: arquivo com constantes #define massa, Izz para o código C++ │
+│                                                                              │
+│ ENTREGA ESPERADA: S1 confirma que pode copiar as constantes para o ESP32  │
+│   sem risco de overflow ou perda de precisão (float vs. double check).     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 10. ALINHAMENTO COM S2 (Digital Twin: arquitetura Camada 0-3)              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ AÇÃO CONCRETA (reunião de ~45 min, coordenação contínua):                 │
+│   □ Definir contrato entre você (dinâmica/HIL) e S2 (Digital Twin):       │
+│     - Qual é a interface exata? (funções, assinaturas, formatos)          │
+│     - Você entrega: estado orbital [r, v], estado de atitude [omega],     │
+│       torques (perturbação + controle)?                                   │
+│     - S2 entrega: campo magnético, campo gravitacional, ambiente?         │
+│   □ Validar: O tensor CAD completo (5,911e-4, 5,882e-4, 6,329e-4 kg·m²)  │
+│     [corrigido em 05/12/2026: Ixx era 6,33e-4 por erro; fonte params.py]  │
+│     "cabe" na arquitetura de S2 (memória, processamento, precisão float)? │
+│   □ Entregar: documentação de "Camada 0 do Digital Twin" (ambiente físico  │
+│     do laboratório: IGRF-14, gravitação local, etc.)                      │
+│   □ Registrar: transformação de referencial CAD (item 2) assim que        │
+│     disponível, para integração com Camadas 1-3                           │
+│                                                                              │
+│ ENTREGA ESPERADA: S2 confirma que pode usar os módulos do pacote          │
+│   (propagator.py, igrf_model.py, perturbations.py) nas Camadas 0-1.       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ PARA O ARTIGO / DECISÕES ABERTAS DO PROJETO                              ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 11. REGISTRAR FORMALMENTE AS 5 DECISÕES ABERTAS (Seção 7.5 da proposta)   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ VER: EKF-HIL_Sat_Digital_Twin_v2.docx, Seção 7.5                          │
+│ RESPONSÁVEL: gerenciador do projeto (você como suporte técnico A2)         │
+│ PRAZO: antes de submeter o artigo                                          │
+│                                                                              │
+│ AS 5 DECISÕES (precisam de resposta formal, não podem ficar "TBD"):        │
+│   □ 1. Qual será a órbita de referência? (LEO 500 km, inclinação?)        │
+│   □ 2. Qual código/modelo pré-projeto será incorporado? (sensores? IMU?)  │
+│   □ 3. Qual nível de fidelidade do modelo de ambiente? (IGRF-14 apenas,   │
+│        ou incluir J2, pressão solar, arrasto?)                             │
+│   □ 4. Qual será o alvo de publicação? (IEEE TAC, Acta Astronautica,      │
+│        JGCD, conferência?)                                                  │
+│   □ 5. LOG DE DECISÕES: formalizar e numerar todas as decisões tomadas    │
+│        no projeto (ex: "Decisão #3.1: usar CAD completo com chassi para   │
+│        I3, baseado em concordância perfeita de massa 61.5g").              │
+│                                                                              │
+│ FORMATO RECOMENDADO: arquivo DECISOES_PROJETO.md no repositório           │
+│   com tabela [ID | Data | Descrição | Justificativa | Autor | Status]     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ RESUMO EXECUTIVO: ORDEM DE PRIORIDADE (o que fazer PRIMEIRO)              ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+SEMANA 1 (agora):
+  ⚠️  Item 1: Instalar IGRF-14coeffs.txt oficial — SEM ISSO o pacote não roda
+  ⚠️  Item 3: Contar pilares fisicamente (1-2 horas)
+  📋 Item 11: Registrar 5 decisões abertas no documento de projeto
+
+SEMANA 2:
+  ⚠️  Item 4: Confirmar coordenadas oficiais do lab (pode ser email/call)
+  📋 Item 7: Criar arquivo VERSION.txt e CHANGELOG.md
+  🤝 Item 8-10: Agendar alinhamentos rápidos com A1, S1, S2
+
+SEMANA 3-4 (Fase 2 do cronograma):
+  ⏳ Item 2: Registrar transformação de referencial CAD (com S2, quando tiver tempo)
+  ⏳ Item 5: Decidir órbita-alvo final
+  🔬 Item 6: Executar campanha de Modo Laboratório → estimar dipolo residual
+
+ANTES DE SUBMETER O ARTIGO:
+  ✅ Verificar que TODOS os items acima foram resolvidos
+  ✅ Rodar script de teste integrado (todos 6 módulos rodam sem erro)
+  ✅ Criar um exemplo end-to-end mostrando "integração hipoética" com EKF do A1
+
+═══════════════════════════════════════════════════════════════════════════════

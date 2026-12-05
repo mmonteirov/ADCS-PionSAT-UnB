@@ -1,0 +1,54 @@
+==============================================================================
+RELATORIO DE DESPREZIBILIDADE - MASSA/INERCIA MEDIDA vs. CAD
+==============================================================================
+
+--- CHECAGEM DE AUTO-CONSISTENCIA DO CAD ---
+  Massa do chassi implicita no CAD (completo - sem chassi): 61.50 g
+  Massa do chassi medida em balanca:                        61.50 g
+  Diferenca: 0.0000 g (CONCORDANCIA PERFEITA)
+
+--- MASSA (configuracao COMPLETA, com chassi) [fonte primaria] ---
+  Medida em balanca : 328.00 g (+- 0.354 g de escala)
+  CAD completo      : 325.00 g
+  Delta             : -3.00 g  (-0.91 %)
+  Sigmas de escala explicados: 8.5 (NAO eh so ruido de escala)
+  Desprezivel (< 2%)? SIM
+
+--- MASSA (configuracao sem chassi, rastreabilidade) ---
+  Medida=266.50 g | CAD=263.50 g | delta=-1.13 % | SIM desprezivel
+
+--- INERCIA, MESMA CONFIG. (caixa uniforme sem chassi vs. CAD sem chassi) ---
+  Ixx: analitico=4.534942e-04 | CAD=4.428216e-04 | delta=-2.35 %
+  Iyy: analitico=4.534942e-04 | CAD=4.399780e-04 | delta=-2.98 %
+  Izz: analitico=4.265777e-04 | CAD=4.349160e-04 | delta=+1.95 %
+  Frobenius: 2.53 % -- SIM desprezivel (valida a caixa uniforme como proxy da pilha interna)
+  Razao fora-diagonal/diagonal do CAD (Z ~ eixo principal?):
+    Lxy/Lxx = 0.193 %
+    Lxz/Lzz = 0.309 %
+    Lyz/Lzz = 0.036 %
+
+--- WORKAROUND ANTIGO (caixa uniforme, massa TOTAL) vs. CAD COMPLETO (novo) ---
+  Ixx: workaround=5.581467e-04 | CAD completo=5.911007e-04 | delta=+5.58 %
+  Iyy: workaround=5.581467e-04 | CAD completo=5.882180e-04 | delta=+5.11 %
+  Izz: workaround=5.250187e-04 | CAD completo=6.329469e-04 | delta=+17.05 %
+  Frobenius: 11.16 % -- NAO -> workaround NAO era bom o suficiente desprezivel
+
+--- Contribuicao do chassi (magnitude, CAD sem-chassi vs. CAD completo) ---
+  Fracao de massa do chassi: 18.8 %
+  Aumento de Ixx/Iyy/Izz ao incluir o chassi: +33.5% / +33.7% / +45.5%
+
+--- VEREDITO POR MODULO DOWNSTREAM ---
+
+  [propagator.py]
+  NAO AFETADO. Propagacao de 2 corpos + J2 usa apenas posicao/velocidade; a massa do satelite se cancela (m_sat << M_terra). Nenhuma alteracao de massa/inercia impacta este modulo, com ou sem chassi.
+
+  [igrf_model.py]
+  NAO AFETADO. O campo B(r,t) do IGRF-14 depende so de posicao/tempo, nao de propriedades do satelite (com ou sem chassi).
+
+  [euler_dynamics.py]
+  AFETADO. Massa (config. completa): CAD=325.0 g vs. medida=328.0 g (-0.91%, DESPREZIVEL). O tensor do CAD COMPLETO (com chassi) e agora a fonte PRIMARIA de I3 (substitui o workaround de caixa uniforme, que subestimava Izz em +17.1% -- NAO desprezivel).
+
+  [perturbations.py]
+  AFETADO pelo mesmo motivo de euler_dynamics.py. O tensor completo do CAD (com produtos de inercia) e a fonte primaria do torque de gradiente de gravidade. O torque residual m x B nao depende de massa/inercia.
+
+==============================================================================

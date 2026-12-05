@@ -1,4 +1,4 @@
-# Dependencias da Ground Station, Gemeo Digital (DTiL) e Documentacao
+# Dependencias da Ground Station, Gemeo Digital (DTiL), pacote de dinamica A2 e Documentacao
 PyQt6>=6.5.0
 pyqtgraph>=0.13.0
 PyOpenGL>=3.1.0
@@ -10,3 +10,6 @@ pyserial>=3.5
 trimesh>=4.0.0
 pytest>=7.4.0
 mkdocs-material>=9.5.0
+# Pacote de dinamica A2 (sim/propagator): IGRF-14 e validacao independente
+pyIGRF>=1.0.0
+ppigrf>=2.2.0
