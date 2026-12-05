@@ -1,5 +1,5 @@
-site_name: EKF-HIL Sat
-site_description: Documentação do projeto de ADCS para nanossatélites com validação HIL
+site_name: EKF-HIL Sat + Digital Twin
+site_description: ADCS de CubeSat 1U com EKF embarcado e Gêmeo Digital, validado em mancal a ar
 site_author: Equipe PION Sat - Universidade de Brasília
 site_url: https://mmonteirov.github.io/ADCS-PionSAT-UnB/
 
@@ -38,6 +38,9 @@ nav:
   - Arquitetura: arquitetura.md
   - Configuração do ambiente: setup.md
   - Roadmap: roadmap.md
+  - Equipe: equipe.md
+  - Ground Station: ground_station_guide.md
+  - ICD de telemetria: telemetry_icd.md
   - Referências: referencias.md
 
 markdown_extensions:
